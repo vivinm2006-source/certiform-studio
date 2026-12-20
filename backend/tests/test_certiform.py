@@ -353,6 +353,43 @@ def test_gemini_watermark_download(client, db_session):
     assert "GEMINI" in bulk_text
     assert "DIGITALLY CERTIFIED" in bulk_text
 
+# --- Test O2: Clean Template Download Without Watermark (Parity with Template) ---
+def test_clean_template_download_without_watermark(client, db_session):
+    import pypdf
+    proj = create_default_project(db_session, title="Clean Template Project")
+    recipients = client.get(f"/api/v1/projects/{proj.id}/recipients").json()["items"]
+    assert len(recipients) > 0
+    rec_id = recipients[0]["id"]
+
+    # 1. Test single vector PDF download with default watermark (NONE)
+    resp_pdf = client.get(f"/api/v1/recipients/{rec_id}/export-pdf")
+    assert resp_pdf.status_code == 200
+    assert resp_pdf.headers.get("content-type") == "application/pdf"
+    assert resp_pdf.content.startswith(b"%PDF")
+    
+    # Verify watermark text is NOT present in clean vector PDF
+    pdf_reader = pypdf.PdfReader(io.BytesIO(resp_pdf.content))
+    extracted_text = "".join(page.extract_text() or "" for page in pdf_reader.pages)
+    assert "GEMINI" not in extracted_text
+    assert "VERIFIED ACADEMIC" not in extracted_text
+    assert "DIGITALLY CERTIFIED" not in extracted_text
+
+    # 2. Test single vector PDF download with explicit watermark=NONE
+    resp_none = client.get(f"/api/v1/recipients/{rec_id}/export-pdf?watermark=NONE")
+    assert resp_none.status_code == 200
+    pdf_reader_none = pypdf.PdfReader(io.BytesIO(resp_none.content))
+    extracted_text_none = "".join(page.extract_text() or "" for page in pdf_reader_none.pages)
+    assert "GEMINI" not in extracted_text_none
+
+    # 3. Test bulk consolidated PDF download with default (NONE)
+    resp_bulk = client.get(f"/api/v1/projects/{proj.id}/export/bulk-pdf")
+    assert resp_bulk.status_code == 200
+    assert resp_bulk.headers.get("content-type") == "application/pdf"
+    bulk_reader = pypdf.PdfReader(io.BytesIO(resp_bulk.content))
+    bulk_text = "".join(page.extract_text() or "" for page in bulk_reader.pages)
+    assert "GEMINI" not in bulk_text
+    assert "DIGITALLY CERTIFIED" not in bulk_text
+
 # --- Test P: Auto-Enhance Engine ---
 def test_auto_enhance_engine(client, db_session):
     proj = create_default_project(db_session, title="Auto-Enhance Test Project")

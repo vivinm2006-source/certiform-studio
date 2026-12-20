@@ -546,7 +546,7 @@ def email_project_certificates_bulk(
     from app.services.email_service import send_bulk_project_certificate_emails
     p = payload or {}
     template_id = p.get("template_id")
-    watermark = p.get("watermark", "GEMINI")
+    watermark = p.get("watermark", "NONE")
     only_unsent = p.get("only_unsent", False)
     custom_message = p.get("custom_message")
     smtp_config = p.get("smtp_config")
@@ -575,7 +575,7 @@ def email_single_recipient_certificate(
     from app.services.email_service import send_recipient_certificate_email
     p = payload or {}
     template_id = p.get("template_id")
-    watermark = p.get("watermark", "GEMINI")
+    watermark = p.get("watermark", "NONE")
     custom_message = p.get("custom_message")
     smtp_config = p.get("smtp_config")
 

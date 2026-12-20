@@ -340,7 +340,7 @@ def render_certificate_image(
     credential_id: Optional[str] = None,
     dpi: int = 300,
     public_base_url: str = "http://localhost:5173",
-    watermark: Optional[str] = "GEMINI"
+    watermark: Optional[str] = None
 ) -> Image.Image:
     """
     Render high-resolution raster certificate using Pillow.

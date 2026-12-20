@@ -84,7 +84,7 @@ def generate_certificate_email_html(
                 </tr>
                 <tr>
                   <td style="font-size: 12px; color: #64748B; font-weight: 600; padding-bottom: 6px;">Watermark & Security:</td>
-                  <td style="font-size: 12px; color: #059669; font-weight: 700; text-align: right; padding-bottom: 6px;">GEMINI Verified Credential</td>
+                  <td style="font-size: 12px; color: #059669; font-weight: 700; text-align: right; padding-bottom: 6px;">Official Verified Credential</td>
                 </tr>
                 <tr>
                   <td style="font-size: 12px; color: #64748B; font-weight: 600;">Issuance Status:</td>
@@ -142,7 +142,7 @@ Congratulations! Your official certificate of achievement for {certificate_title
 Credential Details:
 - Recipient Name: {recipient_name}
 - Credential ID: {credential_id}
-- Security: GEMINI Verified Credential
+- Security: Official Verified Credential
 - Verification URL: {verification_url}
 
 Your official vector PDF certificate is attached to this email.
@@ -404,7 +404,7 @@ def send_recipient_certificate_email(
     db: Session,
     recipient_id: str,
     template_id: Optional[str] = None,
-    watermark: str = "GEMINI",
+    watermark: str = "NONE",
     custom_message: Optional[str] = None,
     smtp_config: Optional[Dict[str, Any]] = None
 ) -> Dict[str, Any]:
@@ -553,7 +553,7 @@ def send_bulk_project_certificate_emails(
     db: Session,
     project_id: str,
     template_id: Optional[str] = None,
-    watermark: str = "GEMINI",
+    watermark: str = "NONE",
     only_unsent: bool = False,
     custom_message: Optional[str] = None,
     smtp_config: Optional[Dict[str, Any]] = None

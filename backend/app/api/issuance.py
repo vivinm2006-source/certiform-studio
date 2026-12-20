@@ -119,7 +119,7 @@ def run_preflight_check(project_id: str, db: Session = Depends(get_db)):
     )
     return report
 
-def export_bulk_certificates_direct(project_id: str, mode: str, db: Session, template_id: Optional[str] = None, watermark: Optional[str] = "GEMINI"):
+def export_bulk_certificates_direct(project_id: str, mode: str, db: Session, template_id: Optional[str] = None, watermark: Optional[str] = "NONE"):
     """Directly generate and return bulk certificate export stream in-memory."""
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
@@ -287,7 +287,7 @@ def create_issuance_job(project_id: str, payload: IssuanceJobCreate, db: Session
                     db=db,
                     project_id=project_id,
                     template_id=payload.template_id,
-                    watermark="GEMINI"
+                    watermark="NONE"
                 )
             except Exception as e_mail:
                 print(f"Error dispatching bulk emails for job {job.id}: {e_mail}")
@@ -306,14 +306,14 @@ def get_issuance_job_status(job_id: str, db: Session = Depends(get_db)):
     return job
 
 @router.get("/issuance/jobs/{job_id}/download")
-def download_job_artifact(job_id: str, template_id: Optional[str] = None, db: Session = Depends(get_db)):
+def download_job_artifact(job_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "NONE", db: Session = Depends(get_db)):
     """Download generated ZIP archive or consolidated PDF."""
     job = db.query(IssuanceJob).filter(IssuanceJob.id == job_id).first()
     if not job:
         # Cross-lambda stateless resilience: find current project and stream directly
         proj = db.query(Project).order_by(Project.created_at.desc()).first()
         if proj:
-            return export_bulk_certificates_direct(proj.id, "consolidated_pdf", db, template_id=template_id)
+            return export_bulk_certificates_direct(proj.id, "consolidated_pdf", db, template_id=template_id, watermark=watermark)
         raise HTTPException(status_code=404, detail="Issuance job not found")
         
     full_path = None
@@ -336,7 +336,7 @@ def download_job_artifact(job_id: str, template_id: Optional[str] = None, db: Se
 
     if not full_path or not full_path.exists():
         # Fallback: direct in-memory stream
-        return export_bulk_certificates_direct(job.project_id, job.output_mode, db, template_id=tpl_id)
+        return export_bulk_certificates_direct(job.project_id, job.output_mode, db, template_id=tpl_id, watermark=watermark)
         
     media_type = "application/zip" if job.artifact_filename and job.artifact_filename.endswith(".zip") else "application/pdf"
     fn = job.artifact_filename or ("certificates.zip" if media_type == "application/zip" else "certificates.pdf")
@@ -353,17 +353,17 @@ def download_job_artifact(job_id: str, template_id: Optional[str] = None, db: Se
     )
 
 @router.get("/projects/{project_id}/export/bulk-pdf")
-def export_bulk_pdf_direct(project_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "GEMINI", db: Session = Depends(get_db)):
+def export_bulk_pdf_direct(project_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "NONE", db: Session = Depends(get_db)):
     """Direct 1-click download of all recipient certificates as a single consolidated PDF."""
     return export_bulk_certificates_direct(project_id, "consolidated_pdf", db, template_id=template_id, watermark=watermark)
 
 @router.get("/projects/{project_id}/export/bulk-zip")
-def export_bulk_zip_direct(project_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "GEMINI", db: Session = Depends(get_db)):
+def export_bulk_zip_direct(project_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "NONE", db: Session = Depends(get_db)):
     """Direct 1-click download of all recipient certificates as a ZIP archive of individual PDFs."""
     return export_bulk_certificates_direct(project_id, "zip_pdf", db, template_id=template_id, watermark=watermark)
 
 @router.get("/projects/{project_id}/export/bulk-png")
-def export_bulk_png_direct(project_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "GEMINI", db: Session = Depends(get_db)):
+def export_bulk_png_direct(project_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "NONE", db: Session = Depends(get_db)):
     """Direct 1-click download of all recipient certificates as a ZIP archive of PNG images."""
     return export_bulk_certificates_direct(project_id, "zip_png", db, template_id=template_id, watermark=watermark)
 
@@ -473,7 +473,7 @@ def create_instant_certificate(project_id: str, payload: Dict[str, Any], db: Ses
     }
 
 @router.get("/recipients/{recipient_id}/export-pdf")
-def export_recipient_pdf(recipient_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "GEMINI", db: Session = Depends(get_db)):
+def export_recipient_pdf(recipient_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "NONE", db: Session = Depends(get_db)):
     """Export single recipient certificate directly as vector PDF."""
     recipient = db.query(Recipient).filter(Recipient.id == recipient_id).first()
     if not recipient:
@@ -555,7 +555,7 @@ def export_recipient_pdf(recipient_id: str, template_id: Optional[str] = None, w
     )
 
 @router.get("/recipients/{recipient_id}/export-png")
-def export_recipient_png(recipient_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "GEMINI", db: Session = Depends(get_db)):
+def export_recipient_png(recipient_id: str, template_id: Optional[str] = None, watermark: Optional[str] = "NONE", db: Session = Depends(get_db)):
     """Export single recipient certificate directly as high-res 300 DPI PNG."""
     recipient = db.query(Recipient).filter(Recipient.id == recipient_id).first()
     if not recipient:

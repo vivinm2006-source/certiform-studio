@@ -45,6 +45,7 @@ export const RecipientManager: React.FC = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [sendingEmailRecipientId, setSendingEmailRecipientId] = useState<string | null>(null);
   const [cleanMessage, setCleanMessage] = useState<string | null>(null);
+  const [exportWatermark, setExportWatermark] = useState<string>('NONE');
 
   // Filtered rows
   const filteredRecipients = recipients.filter((r) => {
@@ -286,7 +287,7 @@ export const RecipientManager: React.FC = () => {
     try {
       const res = await api.emailRecipientCertificate(rec.id, {
         template_id: activeTemplate?.id,
-        watermark: 'GEMINI',
+        watermark: exportWatermark,
         smtp_config: smtpConfig
       });
       await refreshRecipients();
@@ -404,12 +405,29 @@ export const RecipientManager: React.FC = () => {
             <span>Autonomous QA Test</span>
           </button>
 
+          {/* Watermark Selection */}
+          <div className="flex items-center space-x-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1 text-xs">
+            <ShieldCheck className="h-3.5 w-3.5 text-slate-500" />
+            <span className="text-[11px] font-semibold text-slate-600 hidden md:inline">Watermark:</span>
+            <select
+              value={exportWatermark}
+              onChange={(e) => setExportWatermark(e.target.value)}
+              className="bg-transparent text-xs font-bold text-slate-800 outline-none cursor-pointer"
+              title="Select watermark for certificate exports"
+            >
+              <option value="NONE">None (Clean - Match Template)</option>
+              <option value="GEMINI">Gemini Watermark</option>
+              <option value="VERIFIED">Verified Watermark</option>
+              <option value="OFFICIAL">Official Watermark</option>
+            </select>
+          </div>
+
           {/* DIRECT 1-CLICK DOWNLOAD BULK PDF */}
           <a
-            href={`/api/v1/projects/${currentProject?.id}/export/bulk-pdf?template_id=${activeTemplate?.id || ''}&watermark=GEMINI`}
+            href={`/api/v1/projects/${currentProject?.id}/export/bulk-pdf?template_id=${activeTemplate?.id || ''}&watermark=${encodeURIComponent(exportWatermark)}`}
             download
             className="flex items-center space-x-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-3.5 py-1.5 text-xs font-bold shadow-xs transition-colors"
-            title="Download all recipient certificates as a single consolidated multi-page PDF document with Gemini watermark"
+            title="Download all recipient certificates as a single consolidated multi-page PDF document"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Download Bulk PDF</span>
@@ -564,18 +582,18 @@ export const RecipientManager: React.FC = () => {
                   <td className="px-3 py-2 text-center" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-center space-x-1">
                       <a
-                        href={`/api/v1/recipients/${rec.id}/export-pdf?template_id=${activeTemplate?.id || ''}&watermark=GEMINI`}
+                        href={`/api/v1/recipients/${rec.id}/export-pdf?template_id=${activeTemplate?.id || ''}&watermark=${encodeURIComponent(exportWatermark)}`}
                         download
                         className="p-1 text-slate-400 hover:text-emerald-600 rounded hover:bg-emerald-50"
-                        title="Download Certificate with Gemini Watermark as Vector PDF"
+                        title={exportWatermark === 'NONE' ? "Download Certificate as Vector PDF" : `Download Certificate with ${exportWatermark} Watermark as Vector PDF`}
                       >
                         <Download className="h-3.5 w-3.5 text-emerald-600" />
                       </a>
                       <a
-                        href={`/api/v1/recipients/${rec.id}/export-png?template_id=${activeTemplate?.id || ''}&watermark=GEMINI`}
+                        href={`/api/v1/recipients/${rec.id}/export-png?template_id=${activeTemplate?.id || ''}&watermark=${encodeURIComponent(exportWatermark)}`}
                         download
                         className="p-1 text-slate-400 hover:text-indigo-600 rounded hover:bg-indigo-50"
-                        title="Download Certificate with Gemini Watermark as High-Res PNG"
+                        title={exportWatermark === 'NONE' ? "Download Certificate as High-Res PNG" : `Download Certificate with ${exportWatermark} Watermark as High-Res PNG`}
                       >
                         <FileText className="h-3.5 w-3.5 text-indigo-600" />
                       </a>

@@ -51,7 +51,7 @@ const DEFAULT_SMTP: SmtpConfigState = {
 export const EmailDispatchModal: React.FC<EmailDispatchModalProps> = ({ isOpen, onClose }) => {
   const { currentProject, recipients, refreshRecipients, activeTemplate, templates, selectTemplate } = useProjectStore();
 
-  const [watermark, setWatermark] = useState<string>('GEMINI');
+  const [watermark, setWatermark] = useState<string>('NONE');
   const [onlyUnsent, setOnlyUnsent] = useState<boolean>(true);
   const [customMessage, setCustomMessage] = useState<string>('');
   const [isSending, setIsSending] = useState<boolean>(false);
@@ -509,21 +509,45 @@ export const EmailDispatchModal: React.FC<EmailDispatchModalProps> = ({ isOpen, 
               </div>
 
               {/* Watermark Assurance Card */}
-              <div className="flex items-center justify-between p-3.5 bg-emerald-50/80 border border-emerald-200 rounded-xl">
-                <div className="flex items-center space-x-2.5">
-                  <ShieldCheck className="h-5 w-5 text-emerald-600 flex-shrink-0" />
-                  <div>
-                    <div className="text-xs font-bold text-emerald-900">
-                      Authoritative Watermark: {watermark}
-                    </div>
-                    <div className="text-[11px] text-emerald-700">
-                      Vector PDF attachments include the authoritative GEMINI verification watermark.
-                    </div>
+              <div className="p-3.5 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <ShieldCheck className="h-4 w-4 text-indigo-600" />
+                    <span className="text-xs font-bold text-indigo-950">Watermark Security</span>
                   </div>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold uppercase">
+                    {watermark}
+                  </span>
                 </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded">
-                  Active
-                </span>
+                <div className="text-[11px] text-indigo-900/80">
+                  {watermark === 'NONE'
+                    ? 'Vector PDF attachments match the clean template design with no watermark.'
+                    : `Vector PDF attachments will include the authoritative ${watermark} verification watermark.`}
+                </div>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setWatermark('NONE')}
+                    className={`py-1.5 text-xs font-semibold rounded-lg border transition-all text-center ${
+                      watermark === 'NONE'
+                        ? 'bg-indigo-600 text-white border-indigo-700 shadow-2xs font-bold'
+                        : 'bg-white text-slate-700 border-indigo-200 hover:bg-indigo-100/60'
+                    }`}
+                  >
+                    None (Clean - Match Template)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWatermark('GEMINI')}
+                    className={`py-1.5 text-xs font-semibold rounded-lg border transition-all text-center ${
+                      watermark === 'GEMINI'
+                        ? 'bg-indigo-600 text-white border-indigo-700 shadow-2xs font-bold'
+                        : 'bg-white text-slate-700 border-indigo-200 hover:bg-indigo-100/60'
+                    }`}
+                  >
+                    Gemini Watermark
+                  </button>
+                </div>
               </div>
 
               {/* Configuration Options */}

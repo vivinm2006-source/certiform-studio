@@ -341,7 +341,7 @@ def render_page_to_canvas(
     recipient_data: Dict[str, Any],
     credential_id: Optional[str] = None,
     public_base_url: str = "http://localhost:5173",
-    watermark: Optional[str] = "GEMINI"
+    watermark: Optional[str] = None
 ):
     """Render a single certificate page onto an existing ReportLab canvas."""
     width_pt = template_dict.get("width_pt", 841.89)
@@ -565,7 +565,7 @@ def render_certificate_pdf(
     recipient_data: Dict[str, Any],
     credential_id: Optional[str] = None,
     public_base_url: str = "http://localhost:5173",
-    watermark: Optional[str] = "GEMINI"
+    watermark: Optional[str] = None
 ) -> bytes:
     """Render a single vector certificate to PDF bytes."""
     width_pt = template_dict.get("width_pt", 841.89)
@@ -601,7 +601,7 @@ def render_consolidated_pdf(
     elements: List[Dict[str, Any]],
     recipients_with_credentials: List[Dict[str, Any]], # list of {"data": {...}, "credential_id": "..."}
     public_base_url: str = "http://localhost:5173",
-    watermark: Optional[str] = "GEMINI"
+    watermark: Optional[str] = None
 ) -> bytes:
     """Render multiple certificates into a single consolidated multi-page PDF."""
     width_pt = template_dict.get("width_pt", 841.89)

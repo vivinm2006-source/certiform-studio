@@ -16,7 +16,7 @@ export const BulkQuantityPdfModal: React.FC<BulkQuantityPdfModalProps> = ({ isOp
   const { currentProject, recipients, refreshRecipients, activeTemplate, templates, selectTemplate } = useProjectStore();
 
   const [outputMode, setOutputMode] = useState<'consolidated_pdf' | 'zip_pdf' | 'zip_png'>('consolidated_pdf');
-  const [watermark, setWatermark] = useState<string>('GEMINI');
+  const [watermark, setWatermark] = useState<string>('NONE');
   const [sendEmails, setSendEmails] = useState<boolean>(false);
   const [activeJob, setActiveJob] = useState<IssuanceJob | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -329,10 +329,10 @@ export const BulkQuantityPdfModal: React.FC<BulkQuantityPdfModalProps> = ({ isOp
             </p>
             <div className="grid grid-cols-4 gap-1.5 pt-1">
               {[
-                { label: 'Gemini (Default)', val: 'GEMINI' },
+                { label: 'None (Clean)', val: 'NONE' },
+                { label: 'Gemini', val: 'GEMINI' },
                 { label: 'Verified', val: 'VERIFIED' },
                 { label: 'Official', val: 'OFFICIAL' },
-                { label: 'None', val: 'NONE' },
               ].map((opt) => (
                 <button
                   key={opt.val}

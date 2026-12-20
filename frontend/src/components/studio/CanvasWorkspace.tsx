@@ -221,7 +221,7 @@ export const CanvasWorkspace: React.FC = () => {
   const [showTemplateSettingsModal, setShowTemplateSettingsModal] = useState(false);
   const [isTemplateDropdownOpen, setIsTemplateDropdownOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const [downloadWatermark, setDownloadWatermark] = useState<string>('GEMINI');
+  const [downloadWatermark, setDownloadWatermark] = useState<string>('NONE');
   const [showQAModal, setShowQAModal] = useState(false);
   const [isAutoEnhancing, setIsAutoEnhancing] = useState(false);
 
@@ -1022,7 +1022,7 @@ export const CanvasWorkspace: React.FC = () => {
             href={`/api/v1/projects/${currentProject?.id}/export/bulk-pdf?template_id=${activeTemplate?.id || ''}&watermark=${encodeURIComponent(downloadWatermark)}`}
             download
             className="px-2.5 py-1 bg-brand-600 hover:bg-brand-700 text-white rounded text-[11px] font-bold flex items-center space-x-1 shadow-2xs transition-colors"
-            title="Download all recipient certificates as a single multi-page consolidated PDF document with Gemini watermark"
+            title="Download all recipient certificates as a single multi-page consolidated PDF document"
           >
             <FileText className="h-3 w-3" />
             <span>Bulk PDF</span>
@@ -1404,6 +1404,43 @@ export const CanvasWorkspace: React.FC = () => {
               zoom={zoom}
             />
           )}
+
+          {/* Live WYSIWYG Watermark Overlay (Only renders when watermark is enabled) */}
+          {downloadWatermark && downloadWatermark.toUpperCase() !== 'NONE' && (
+            <div
+              className="absolute inset-0 pointer-events-none select-none overflow-hidden flex flex-col justify-between"
+              style={{ zIndex: 35 }}
+            >
+              {/* Diagonal Watermark */}
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
+                <div
+                  className="text-center font-black tracking-widest text-indigo-900/15 uppercase pointer-events-none select-none"
+                  style={{
+                    transform: 'rotate(-32deg)',
+                    lineHeight: 1.15,
+                  }}
+                >
+                  <div style={{ fontSize: `${Math.round(52 * zoom * (baseWidthPx / 841.89))}px`, letterSpacing: '0.15em' }}>
+                    {downloadWatermark}
+                  </div>
+                  <div
+                    style={{ fontSize: `${Math.max(10, Math.round(13 * zoom * (baseWidthPx / 841.89)))}px`, letterSpacing: '0.22em' }}
+                    className="font-bold tracking-widest mt-1 text-indigo-900/15"
+                  >
+                    VERIFIED ACADEMIC & INSTITUTIONAL CREDENTIAL
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Security Watermark Line */}
+              <div
+                className="absolute bottom-2 inset-x-0 text-center font-bold tracking-widest text-indigo-900/25 uppercase pointer-events-none select-none"
+                style={{ fontSize: `${Math.max(9, Math.round(10 * zoom * (baseWidthPx / 841.89)))}px`, letterSpacing: '0.15em' }}
+              >
+                DIGITALLY CERTIFIED • {downloadWatermark.toUpperCase()} SECURE VERIFICATION WATERMARK • CERTIFORM STUDIO
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -1615,10 +1652,10 @@ export const CanvasWorkspace: React.FC = () => {
               </p>
               <div className="grid grid-cols-4 gap-1 pt-0.5">
                 {[
+                  { label: 'None (Clean)', val: 'NONE' },
                   { label: 'Gemini', val: 'GEMINI' },
                   { label: 'Verified', val: 'VERIFIED' },
                   { label: 'Official', val: 'OFFICIAL' },
-                  { label: 'None', val: 'NONE' },
                 ].map((opt) => (
                   <button
                     key={opt.val}
